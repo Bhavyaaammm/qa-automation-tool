@@ -1,0 +1,58 @@
+Product Requirements Document: Credit Card Browsing App
+
+Overview
+--------
+The app allows users to browse and apply for credit cards. Users can filter cards by category, view card details, and initiate an application flow.
+
+Key User Flows
+--------------
+
+1. Browse & Filter Flow
+   - User lands on the card listing screen (CardListScreen)
+   - A horizontal filter bar shows categories: All, Travel, Cashback, Lifestyle, Fuel, Shopping
+   - User taps a category filter to narrow down the card list
+   - Cards matching the selected category are shown; others are hidden
+   - Filter selection persists until changed or cleared
+
+2. Card Detail Flow
+   - User taps on any card in the list
+   - App navigates to CardDetailScreen showing:
+       - Card image and name
+       - Joining fee and annual fee
+       - Key benefits (up to 5 bullet points)
+       - Eligibility criteria (minimum income, age)
+       - A prominent "Apply Now" button
+   - Event fired: card_clicked (with card_id, card_name, category)
+
+3. Application Flow
+   - User taps "Apply Now" on CardDetailScreen
+   - App navigates to ApplicationScreen
+   - Event fired: flow_started (with card_id, flow_name: "card_application")
+   - User fills in:
+       - Full name
+       - Mobile number (10 digits, mandatory)
+       - PAN card number (format: ABCDE1234F, mandatory)
+       - Monthly income (numeric, mandatory)
+   - Form validates inputs in real-time
+   - On successful submission, a confirmation screen is shown
+
+Analytics Events
+----------------
+- card_clicked: fired when a card is tapped on the listing screen
+    - Properties: card_id (string), card_name (string), category (string)
+- flow_started: fired when the user taps "Apply Now" and enters the application flow
+    - Properties: card_id (string), flow_name (string)
+
+Edge Cases & Error Scenarios
+-----------------------------
+- No cards match the selected filter → show empty state with "No cards available" message
+- Network error on card list load → show retry button
+- Invalid PAN format → show inline error "Enter a valid PAN number"
+- Mobile number less than 10 digits → show inline error "Enter a valid mobile number"
+- User navigates back mid-application → no flow_started event should fire again on re-entry
+
+Non-Functional Requirements
+----------------------------
+- Card list must load within 2 seconds on a standard 4G connection
+- Application form must not submit if any mandatory field is empty
+- All screens must be accessible (screen reader support)
